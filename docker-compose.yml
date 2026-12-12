@@ -1,16 +1,15 @@
-# ZPL label printer. Runs alone:  docker compose -f apps/zpl-printer/docker-compose.yml up -d --build   (from sims/)
-# or with every app:              docker compose up -d --build   (from sims/, once the root compose includes this file)
+# ZPL label printer. Runs alone:  docker compose up -d --build   (from source, for development; the installer uses install/docker-compose.yml)
 #
 # On plant-floor at 172.30.0.126 (after the business systems .121-.125), raw TCP 9100 like a real network printer.
 # The Fuuz device labelsZebraLine1 (driver tcpPrinter) points at { host: 172.30.0.126, port: 9100 }.
 
 services:
   zpl-printer:
-    build: { context: ../.., dockerfile: apps/zpl-printer/Dockerfile }
-    image: plant-sim/zpl-printer:0.1.0
+    build: .
+    image: plant-sim-zpl-printer:dev
     hostname: zpl-printer
     environment:
-      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # core/API.md § Access
+      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # @fuuz-sims/sdk core/API.md § Access
       SIM_API_TOKEN: ${SIM_API_TOKEN:-}
       PRESET: ${ZPL_PRINTER_PRESET:-line-printer}
       DEVICE_NAME: ${ZPL_PRINTER_DEVICE_NAME:-}

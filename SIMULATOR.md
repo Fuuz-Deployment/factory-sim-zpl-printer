@@ -20,7 +20,7 @@ It is built on the shared simulator core, so it has the same UI as every other s
 | Preset | `line-printer`: device `LP-LINE1`, 203 dpi, 4 x 6 in default stock |
 
 ```
-docker compose -f apps/zpl-printer/docker-compose.yml up -d --build      # from sims/; UI on http://localhost:7126
+docker compose up -d --build            # from source, on the plant-floor network
 node apps/zpl-printer/src/main.mjs                                       # natively: UI :8080, ZPL :9100 (UI_PORT / PROTOCOL_PORT)
 npm test                                                                 # in apps/zpl-printer
 ```

@@ -8,7 +8,6 @@ import path from 'node:path';
 import net from 'node:net';
 import { main } from '../src/main.mjs';
 import { ZplStream, quantityOf } from '../src/server/zpl.mjs';
-import { SEEDS, CORE } from '../../../fuuz/labels/src/flows.mjs';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zpl-'));
 let ctx, port, base;
@@ -72,34 +71,8 @@ test('stream parser: formats split across chunks, several per chunk, host comman
   assert.equal(quantityOf('^XA^FDx^FS^XZ'), 1);
 });
 
-test('the five label app formats print over TCP, are stored and render without renderer warnings', async () => {
-  await api('POST', '/api/reset', { conditions: true });
-  assert.equal(SEEDS.length, 5);
-  for (const s of SEEDS) {
-    const d = s.design;
-    const { zpl, missing } = CORE.merge(d.template, CORE.sampleValues(d), CORE.formatsOf(d));
-    assert.deepEqual(missing, []);
-    const before = await tag('FormatsPrinted');
-    const r = await job(zpl);
-    assert.equal(r.connected, true);
-    assert.equal(r.data, '', 'a format gets no answer');
-    assert.ok(await until(async () => (await tag('FormatsPrinted')) === before + 1), s.id + ' printed');
-    const latest = await get('/api/labels/latest');
-    assert.equal(latest.zpl, zpl.trim());
-    assert.match(latest.svg, /^<svg /);
-    assert.equal(latest.client, '127.0.0.1');
-    assert.deepEqual(latest.warnings.filter(w => w.source === 'renderer'), [], s.id);
-    assert.ok(latest.fields > 5);
-    assert.equal(latest.widthDots, d.stock.widthDots);
-    /* the 300 dpi VIN tag is wider than this 203 dpi printhead: a printer warning, not a renderer one */
-    assert.equal(latest.warnings.some(w => w.source === 'printer'), d.stock.dpmm === 12, s.id);
-  }
-  const all = await get('/api/labels');
-  assert.equal(all.count, 5);
-  assert.equal(await tag('LabelsPrinted'), 5);
-  assert.equal(await tag('Status'), 'READY');
-});
-
+/* The label app's five formats (sims/fuuz/labels) are printed against this simulator by fuuz-plant-sim's own copy
+ * of this test, next to the label app. */
 test('^PQ copies count as labels; several formats and jobs on one connection, split across chunks', async () => {
   await api('POST', '/api/reset');
   await job(simple('THREE', '^PQ3'));

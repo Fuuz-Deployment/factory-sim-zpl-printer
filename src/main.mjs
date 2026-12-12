@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { startSim } from '@plant-sim/sim-core';
+import { startSim } from '@fuuz-sims/sdk';
 import { startServer } from './server/index.mjs';
 import { createPrinter, SETTINGS_DEFAULTS as D } from './server/printer.mjs';
 import { printerRoutes } from './routes.mjs';
