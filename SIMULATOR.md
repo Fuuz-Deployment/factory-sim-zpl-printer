@@ -14,38 +14,45 @@ It is built on the shared simulator core, so it has the same UI as every other s
 
 | | |
 |---|---|
-| Plant-floor address | `172.30.0.126`, hostname `zpl-printer` |
-| Raw TCP (ZPL) | container `9100`; host `9126` (`ZPL_PRINTER_PROTOCOL_PORT`). Host 9100 is often taken on a PC. |
-| Config UI, control API, `/api/labels` | container `8080`; host `7126` (`ZPL_PRINTER_UI_PORT`) |
+| Where it runs | On your computer, in the fuuz-sim app; the Fuuz gateway (in Docker) reaches it at `host.docker.internal` |
+| Raw TCP (ZPL) | `9126` in the fuuz-sim app (`PROTOCOL_PORT`, default 9100). 9100 is often taken on a PC. |
+| Config UI, control API, `/api/labels` | `7126` in the fuuz-sim app (`UI_PORT`, default 8080) |
 | Preset | `line-printer`: device `LP-LINE1`, 203 dpi, 4 x 6 in default stock |
 
+Install: the fuuz-sim installer (Factory Simulation Suite) for Windows, macOS and Linux runs this simulator; pick
+ZPL label printer in the setup wizard and turn it on in the dashboard.
+
+From source (Node.js 22 or later):
+
 ```
-docker compose up -d --build            # from source, on the plant-floor network
-node apps/zpl-printer/src/main.mjs                                       # natively: UI :8080, ZPL :9100 (UI_PORT / PROTOCOL_PORT)
-npm test                                                                 # in apps/zpl-printer
+npm ci
+PRESET=line-printer UI_PORT=7126 PROTOCOL_PORT=9126 npm start   # as the fuuz-sim app runs it
+node src/main.mjs                                               # UI :8080, ZPL :9100 (UI_PORT / PROTOCOL_PORT)
+npm test
 ```
+
+`ADVERTISE_HOST` (localhost) is the host the page shows clients.
 
 ## The Fuuz device the learner creates
 
 | Setting | Value |
 |---|---|
 | Id | `labelsZebraLine1` |
-| Name | `Labels: Zebra line printer 1 (raw TCP 9100)` |
+| Name | `Labels: Zebra line printer 1 (raw TCP 9126)` |
 | Driver | **TCP Printer** (`tcpPrinter`, driver type `printer`) |
-| Configuration | `{ "host": "172.30.0.126", "port": 9100 }` |
+| Configuration | `{ "host": "host.docker.internal", "port": 9126 }` |
 | Gateway | `sims-gateway` |
 
-The gateway joins the `plant-floor` network, so it reaches the printer at its plant-floor IP and real port, 9100, not at the host port.
+The gateway runs in Docker and the printer on the host, so the gateway reaches it at `host.docker.internal` and the port the fuuz-sim app gives it, 9126.
 
 **Prerequisite:** the `tcpPrinter` driver is **not installed** on `sims-gateway` (see `sims/SIMULATOR-OPPORTUNITIES.md`). Add it to the gateway before the exercise. Without it, the device can be created but `printerPrintRaw` has nothing to send through.
 
-To check that the printer works without Fuuz, send it a label from any host on the network:
+To check that the printer works without Fuuz, send it a label from the PC:
 
 ```
-printf '^XA^FO40,40^A0N,40,40^FDHELLO^FS^XZ' | ncat 172.30.0.126 9100
+printf '^XA^FO40,40^A0N,40,40^FDHELLO^FS^XZ' | ncat localhost 9126
 ```
-
-From the PC, use `localhost 9126` instead. You can also click **FEED** on the drawing, or `POST /api/print`.
+ You can also click **FEED** on the drawing, or `POST /api/print`.
 
 ## What it understands
 
@@ -54,7 +61,7 @@ From the PC, use `localhost 9126` instead. You can also click **FEED** on the dr
   - A format that has no fields, only settings such as `^MN`, `^PR` or `^JUS`, is applied and not printed.
   - A format left open when the client closes the connection (no `^XZ`) is discarded and logged.
   - Nothing is sent back for a format, as on a real printer.
-- **Rendering.** The renderer is the label app's own ZPL to SVG preview, `src/render.mjs`. It is a copy of `fuuz/labels/lib/render.mjs`, so the Docker image needs nothing outside this app. `test/render-sync.test.mjs` fails if the two copies drift.
+- **Rendering.** The renderer is the label app's own ZPL to SVG preview, `src/render.mjs`. It is a copy of `fuuz/labels/lib/render.mjs`, so the simulator needs nothing outside this app. `test/render-sync.test.mjs` fails if the two copies drift.
   - The renderer draws `^FO ^FT ^A ^CF ^FB ^FH ^FR ^GB ^BY ^BC ^B3 ^FD ^FS ^LH ^PW ^LL`. It warns about any other command.
   - Fonts are approximate. Bars, boxes and positions are exact.
   - The printer adds its own warning when `^PW` is wider than its printhead. For example, the 300 dpi VIN tag on this 203 dpi printer was designed for another resolution.
