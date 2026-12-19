@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "visibility": "public",
   "overview": {
-    "tagline": "Part 1 of 2: the ZPL Printer simulator, running in Docker on your own computer. Part 2, its Fuuz package, connects it to Fuuz.",
+    "tagline": "Part 1 of 2: the ZPL Printer simulator, running on your own computer in the fuuz-sim app. Part 2, its Fuuz package, connects it to Fuuz.",
     "categories": [
       "Manufacturing"
     ],
@@ -12,14 +12,14 @@
     },
     "description": [
       "A 4-inch industrial thermal transfer label printer on raw TCP: it renders every ZPL format it receives, keeps the last 50 labels and shows each one coming out of the printer, and a trainer can put it into paper out, ribbon out or head open.",
-      "This listing is Part 1 of 2: the simulator itself. It runs in Docker on your own computer, speaks its native protocol on ports 7126, 9126, and has its page at http://localhost:7126. Nothing is installed into Fuuz from this listing.",
+      "This listing is Part 1 of 2: the simulator itself. It runs on your own computer in the fuuz-sim app, speaks its native protocol on ports 7126, 9126, and has its page at http://localhost:7126. Nothing is installed into Fuuz from this listing.",
       "Part 2 is its Fuuz package, Factory Sim ZPL Printer Package, listed separately on the Fuuz Marketplace. It adds the device and data flows to your tenant, bound to the device gateway the suite pairs as sims-gateway. Install the simulator first, pair the gateway once, then install the package.",
-      "The Factory Simulation Suite installer and launch panel install only the version Fuuz approved on this listing: the release has to come from the approved commit, and its Docker image is pinned by digest."
+      "The fuuz-sim app installs only the version Fuuz approved on this listing: the release has to come from the approved commit."
     ],
     "highlights": [
       {
         "title": "Runs on your computer",
-        "body": "Docker on Windows, macOS or Linux. Its ports listen on localhost only, and http://localhost:7126 shows it running."
+        "body": "The fuuz-sim app on Windows, macOS or Linux. Its ports listen on localhost only, and http://localhost:7126 shows it running."
       },
       {
         "title": "Answers like the real system",
@@ -56,21 +56,21 @@
     "external": false,
     "externalDetail": "",
     "certs": "",
-    "notes": "Its logons are simulator defaults, for training only. Ports 7126, 9126 listen only on your computer (localhost) by default. The image is pulled from ghcr.io/fuuz-deployment, pinned by digest to the approved release."
+    "notes": "Its logons are simulator defaults, for training only. Ports 7126, 9126 listen only on your computer (localhost) by default. The fuuz-sim app downloads only the approved release."
   },
   "install": {
     "prerequisites": [
       "A 64-bit Windows 10 or 11, macOS or Linux computer with 8 GB of memory and 10 GB of free disk",
-      "Docker. The installer installs Docker Desktop (Windows, macOS) or Docker Engine (Linux) if you don't have it, and asks first",
+      "Docker, for the Fuuz device gateway (sims-gateway) only: the simulator itself runs in the fuuz-sim app, not in Docker",
       "To use it from Fuuz: a Fuuz tenant and a role that allows Gateway Access and installing packages"
     ],
     "steps": [
       {
-        "text": "Windows: download Install-ZPLPrinter.cmd from the Factory Simulation Suite's latest release (https://github.com/Fuuz-Deployment/factory-simulation-suite/releases/latest/download/Install-ZPLPrinter.cmd) and double-click it. macOS or Linux: run curl -fsSL https://github.com/Fuuz-Deployment/factory-simulation-suite/releases/latest/download/install.sh | bash -s -- zpl-printer",
+        "text": "Install the fuuz-sim app (Factory Simulation Suite) for Windows, macOS or Linux. The installer is not released yet.",
         "image": ""
       },
       {
-        "text": "The installer pulls the approved release, starts the simulator and the shared device gateway, and opens the launch panel at http://localhost:7990. Open ZPL Printer there, or go to http://localhost:7126.",
+        "text": "In the setup wizard, pick ZPL label printer, then turn it on in the dashboard. Its page is http://localhost:7126.",
         "image": ""
       },
       {
@@ -78,6 +78,6 @@
         "image": ""
       }
     ],
-    "after": "The launch panel lists ZPL Printer as running and shows Update when Fuuz approves a newer version."
+    "after": "The fuuz-sim dashboard lists ZPL label printer as running and offers an update when Fuuz approves a newer version."
   }
 }
